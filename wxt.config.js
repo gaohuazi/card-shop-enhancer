@@ -4,10 +4,10 @@ const icons = { 16: 'icons/16.png', 32: 'icons/32.png', 48: 'icons/48.png', 128:
 
 export default defineConfig({
   manifest: {
-    name: '路飞店铺商品排序',
-    description: '查看 16688、云猫、链动小铺公开店铺商品，支持价格排序、多词搜索和库存筛选。',
+    name: '卡网商品增强',
+    description: '支持 16688、云猫、链动小铺公开店铺全量查看、售价排序、多关键词搜索、缺货筛选和自定义分页。',
     icons,
-    action: { default_icon: icons, default_title: '路飞店铺商品排序' },
+    action: { default_icon: icons, default_title: '卡网商品增强' },
     permissions: ['storage'],
     minimum_chrome_version: '120',
   },

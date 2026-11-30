@@ -1,8 +1,10 @@
-# 路飞店铺商品排序
+# 卡网商品增强
 
 在 16688、云猫、链动小铺的公开店铺页添加「查看全部商品」。点击后按**公开售价从低到高**展示目录。可用空格分隔多个关键词，按商品名或编号任意位置匹配，商品须命中所有词。启用「排除缺货」只隐藏已确认缺货的商品。点商品名可打开原站商品页。
 
 ## 安装
+
+可前往 [GitHub Releases](https://github.com/gaohuazi/card-shop-enhancer/releases) 获取安装包。参见 [中文安装说明](INSTALL.zh-CN.md)。
 
 1. 解压安装包。解压后的目录中应有 `manifest.json`。
 2. 在 Chrome 打开 `chrome://extensions`，或在 Edge 打开 `edge://extensions`。
@@ -18,6 +20,16 @@
 - 16688 使用原站同一个无分类目录请求。平台未提供总数时仍展示所有已读商品，并标明无法核对完整性。这种结果不写入完整目录缓存。
 - 缺页、数据变动、连接失败或限流时显示已读结果及原因。收到 HTTP 429 后按平台等待时间提示。遇到原站安全验证时，可先在原站完成验证，再回来刷新目录。
 
+## 测试店铺
+
+| 平台 | 测试地址 | 示例商品数 |
+| --- | --- | ---: |
+| 16688 | [主入口](https://www.16688.store/shop/LUFEI) · [备用入口](https://www.16688.com.cn/shop/LUFEI) | 315 |
+| 云猫 | [测试店铺](https://catfk.com/shop/lufei) | 153 |
+| 链动小铺 | [测试店铺](https://wzyp.cn/shop/lufei) | 468 |
+
+表中的数量是示例，实际数量以当次店铺目录为准。
+
 ## 开发与验收
 
 在本目录使用 Node.js 22 及以上版本构建。
@@ -32,6 +44,6 @@ npm run zip
 
 本项目借鉴 [ListLens](https://github.com/andrea6687/ListLens) 的站内列表交互和 [Pagetual](https://hoothin.github.io/UserScripts/Pagetual/) 的分页思路。
 
-扩展设置与目录缓存在浏览器本地。搜索和库存筛选在本地完成。面板和插件弹窗的「开发者推广」链接由用户点击后打开 [路飞 AI 商城](https://lufeiai.shop/)。
+扩展设置与目录缓存在浏览器本地。搜索和库存筛选在本地完成。面板和插件弹窗的「开发者推广」链接由用户点击后打开 [开发者低价商品汇总商城](https://lufeiai.shop/)。
 
 本仓库可独立构建。`adapters.js` 仅读取公开店铺目录，扩展安装和使用无需主站服务器配置或账号凭据。

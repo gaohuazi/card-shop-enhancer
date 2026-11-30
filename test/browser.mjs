@@ -9,6 +9,7 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
 const extension = fileURLToPath(new URL('../.output/chrome-mv3', import.meta.url));
 const manifest = JSON.parse(await readFile(path.join(extension, 'manifest.json'), 'utf8'));
 assert.equal(manifest.action.default_popup, 'popup.html');
+assert.equal(manifest.name, '卡网商品增强');
 assert.equal(manifest.background.service_worker, 'background.js');
 const browsers = [
   ['Chrome', process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe'],
@@ -19,7 +20,7 @@ const evidence = process.env.SHOP_EXTENSION_TEST_OUTPUT;
 if (evidence) await mkdir(evidence, { recursive: true });
 
 for (const [name, executablePath] of browsers) {
-  const profile = await mkdtemp(path.join(tmpdir(), 'lufei-catalog-test-'));
+  const profile = await mkdtemp(path.join(tmpdir(), 'card-shop-test-'));
   let context;
   try {
     context = await chromium.launchPersistentContext(profile, {
@@ -47,7 +48,7 @@ async function verifyFixture(context, page, browserName, extensionId) {
   const secondPageGate = new Promise(resolve => { releaseSecondPage = resolve; });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
-  await context.route(/^https:\/\/(www\.16688\.store|catfk\.com|wzyp\.cn)\//, async route => {
+  await context.route(/^https:\/\/(www\.16688\.(store|com\.cn)|catfk\.com|wzyp\.cn)\//, async route => {
     const request = route.request(), url = new URL(request.url());
     if (url.pathname.startsWith('/shopApi/')) {
       requests++;
@@ -66,7 +67,7 @@ async function verifyFixture(context, page, browserName, extensionId) {
   const open = page.getByRole('button', {name:'查看全部商品', exact:true});
   const dialog = page.getByRole('dialog', {name:'全部商品'});
   const status = dialog.getByRole('status');
-  for (const [url, count] of sampleUrls.map((url,i) => [url,[33,54,54][i]])) {
+  for (const [url, count] of sampleUrls.map((url,i) => [url,[33,54,54,33][i]])) {
     const before = requests;
     await page.goto(url);
     await open.waitFor({ timeout: 8000 });
@@ -119,6 +120,8 @@ async function verifyFixture(context, page, browserName, extensionId) {
     await Promise.all([leader.close(), follower.close()]);
   }
 
+  await page.goto(sampleUrls[2]);
+  await page.locator('.shop').filter({hasText:'链动小铺 / lufei'}).waitFor({state:'attached'});
   await page.evaluate(() => history.pushState({}, '', '/shop/other'));
   await page.locator('.shop').filter({hasText:'链动小铺 / other'}).waitFor({state:'attached'});
   await open.click();

@@ -8,7 +8,7 @@ const sites = {
 };
 export const shopMatches = Object.keys(sites).map(origin => origin + '/shop/*');
 export const cacheTtl = 5 * 60_000;
-const cachePrefix = 'lufei-shop-catalog:v1:';
+const cachePrefix = 'card-shop-catalog:v1:';
 const maxEntries = 4;
 const maxCacheEntryBytes = 1_500_000;
 

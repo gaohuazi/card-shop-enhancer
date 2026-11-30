@@ -1,2 +1,2 @@
 export const catalogPortName = 'shop-catalog';
-export const catalogCooldownKey = shop => 'lufei-shop-rate:' + shop.origin;
+export const catalogCooldownKey = shop => 'card-shop-rate:' + shop.origin;

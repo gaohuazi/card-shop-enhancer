@@ -79,7 +79,7 @@ test('多词模糊搜索兼容全角和大小写，只排除确认缺货的商�
   assert.deepEqual(filterCatalogItems(rows, {query:'   ',hideOutOfStock:true}), [rows[0],rows[3]]);
 });
 
-for (const [url, count] of sampleUrls.map((url, index) => [url, [33,54,54][index]])) {
+for (const [url, count] of sampleUrls.map((url, index) => [url, [33,54,54,33][index]])) {
   const shop = { ...identifyShop(url), delay: 0 };
   test(`${shop.label} 验证全目录后按售价排序并保留缺货和未知价格`, async () => {
     const result = await readShop(shop, { fetcher: fetcher() });

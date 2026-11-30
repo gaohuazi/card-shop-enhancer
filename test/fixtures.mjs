@@ -2,6 +2,7 @@ export const sampleUrls = [
   'https://www.16688.store/shop/LUFEI',
   'https://catfk.com/shop/lufei',
   'https://wzyp.cn/shop/lufei',
+  'https://www.16688.com.cn/shop/LUFEI',
 ];
 
 export function catalogFixture(url, body, mode = 'complete') {

@@ -86,7 +86,7 @@ function mountCatalog(shop, ctx) {
           </div>
         </div>
         <a class="promotion" href="https://lufeiai.shop/" target="_blank" rel="noopener noreferrer">
-          <span class="promotion-tag">开发者推广</span><strong>路飞 AI 商城</strong><span class="promotion-domain">lufeiai.shop <span aria-hidden="true">↗</span></span>
+          <span class="promotion-tag">开发者推广</span><strong>开发者低价商品汇总商城</strong><span class="promotion-domain">lufeiai.shop <span aria-hidden="true">↗</span></span>
         </a>
       </footer>
     </dialog>`;
