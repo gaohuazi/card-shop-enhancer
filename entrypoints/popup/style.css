@@ -1,0 +1,20 @@
+:root { color-scheme: light; font: 14px/1.5 "Microsoft YaHei", system-ui, sans-serif; color: #18263d; background: #f5f8fe; }
+* { box-sizing: border-box; }
+body { width: 316px; margin: 0; }
+main { padding: 16px; }
+header { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; }
+header img { border-radius: 10px; }
+h1 { font-size: 16px; margin: 0; }
+.setting { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; background: #fff; border: 1px solid #dfe7f3; border-radius: 11px; cursor: pointer; }
+.setting small { display: block; color: #53657d; font-size: 12px; margin-top: 2px; }
+.setting input { appearance: none; width: 40px; height: 24px; flex: none; border-radius: 20px; margin: 0; position: relative; background: #68788c; cursor: pointer; }
+.setting input::before { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; background: #fff; border-radius: 50%; }
+.setting input:checked { background: #1858d3; }
+.setting input:checked::before { transform: translateX(16px); }
+.setting input:disabled { opacity: .6; cursor: default; }
+.status { color: #53657d; font-size: 12px; margin: 8px 2px 14px; }
+.promo { display: flex; align-items: center; gap: 6px; color: #18488e; font-weight: 650; text-decoration: none; border-top: 1px solid #dfe7f3; padding-top: 10px; }
+.promo span:first-child { color: #526684; background: #e6eefc; border-radius: 5px; padding: 2px 5px; font-size: 11px; font-weight: 500; }
+.promo span:last-child { margin-left: auto; }
+.promo:hover { color: #0b388b; text-decoration: underline; }
+a:focus-visible, input:focus-visible { outline: 2px solid #1858d3; outline-offset: 3px; }

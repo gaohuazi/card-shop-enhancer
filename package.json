@@ -1,0 +1,17 @@
+{
+  "name": "lufei-shop-catalog-extension",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "wxt build --browser chrome",
+    "zip": "wxt zip --browser chrome",
+    "test": "node --test test/catalog.test.mjs"
+  },
+  "devDependencies": {
+    "wxt": "0.21.5"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}
