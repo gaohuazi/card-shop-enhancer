@@ -9,7 +9,7 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
 const extension = fileURLToPath(new URL('../.output/chrome-mv3', import.meta.url));
 const manifest = JSON.parse(await readFile(path.join(extension, 'manifest.json'), 'utf8'));
 assert.equal(manifest.action.default_popup, 'popup.html');
-assert.equal(manifest.name, '卡网商品增强');
+assert.equal(manifest.name, '卡网店铺商品浏览助手');
 assert.equal(manifest.background.service_worker, 'background.js');
 const browsers = [
   ['Chrome', process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe'],

@@ -4,10 +4,10 @@ const icons = { 16: 'icons/16.png', 32: 'icons/32.png', 48: 'icons/48.png', 128:
 
 export default defineConfig({
   manifest: {
-    name: '卡网商品增强',
-    description: '支持 16688、云猫、链动小铺公开店铺全量查看、售价排序、多关键词搜索、缺货筛选和自定义分页。',
+    name: '卡网店铺商品浏览助手',
+    description: '在 16688、云猫和链动小铺的店铺页集中查看公开商品，按售价从低到高排序，支持多关键词搜索、排除缺货和自定义分页。',
     icons,
-    action: { default_icon: icons, default_title: '卡网商品增强' },
+    action: { default_icon: icons, default_title: '卡网店铺商品浏览助手' },
     permissions: ['storage'],
     minimum_chrome_version: '120',
   },
