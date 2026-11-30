@@ -9,6 +9,7 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
 const extension = fileURLToPath(new URL('../.output/chrome-mv3', import.meta.url));
 const manifest = JSON.parse(await readFile(path.join(extension, 'manifest.json'), 'utf8'));
 assert.equal(manifest.action.default_popup, 'popup.html');
+assert.equal(manifest.background.service_worker, 'background.js');
 const browsers = [
   ['Chrome', process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe'],
   ['Edge', process.env.EDGE_PATH || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'],
@@ -41,7 +42,9 @@ for (const [name, executablePath] of browsers) {
 }
 
 async function verifyFixture(context, page, browserName, extensionId) {
-  let scenario = 'complete', requests = 0;
+  let scenario = 'complete', requests = 0, sharedRequests = 0;
+  let releaseSecondPage;
+  const secondPageGate = new Promise(resolve => { releaseSecondPage = resolve; });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await context.route(/^https:\/\/(www\.16688\.store|catfk\.com|wzyp\.cn)\//, async route => {
@@ -49,7 +52,11 @@ async function verifyFixture(context, page, browserName, extensionId) {
     if (url.pathname.startsWith('/shopApi/')) {
       requests++;
       const body = request.postDataJSON();
-      if (request.method() !== 'POST' || body.token && !['lufei','other'].includes(body.token)) throw new Error('Unexpected catalog request');
+      if (request.method() !== 'POST' || body.token && !['lufei','other','shared'].includes(body.token)) throw new Error('Unexpected catalog request');
+      if (body.token === 'shared') {
+        sharedRequests++;
+        if (body.goods_type === 'card' && body.current === 2) await secondPageGate;
+      }
       const response = catalogFixture(url.href, body, scenario);
       await route.fulfill({ status:response.status, headers:Object.fromEntries(response.headers), body:await response.text() });
     } else if (url.pathname.startsWith('/shop/') || request.isNavigationRequest()) {
@@ -83,6 +90,33 @@ async function verifyFixture(context, page, browserName, extensionId) {
     assert.equal(requests,after);
     assert.ok(after>before);
     await page.keyboard.press('Escape');
+  }
+
+  const leader = await context.newPage();
+  const follower = await context.newPage();
+  const sharedShopUrl = 'https://catfk.com/shop/shared';
+  const leaderDialog = leader.getByRole('dialog',{name:'全部商品'});
+  const followerDialog = follower.getByRole('dialog',{name:'全部商品'});
+  try {
+    await Promise.all([leader.goto(sharedShopUrl), follower.goto(sharedShopUrl)]);
+    await leader.getByRole('button',{name:'查看全部商品',exact:true}).click();
+    await waitText(leaderDialog.getByRole('status'), /正在读取 50 \/ 54/);
+    assert.equal(await leaderDialog.getByRole('listitem').count(),0);
+    await follower.getByRole('button',{name:'查看全部商品',exact:true}).click();
+    await waitText(followerDialog.getByRole('status'), /正在读取 50 \/ 54/);
+    assert.equal(await followerDialog.getByRole('listitem').count(),0);
+    await leaderDialog.getByRole('button',{name:'关闭商品目录'}).click();
+    await leaderDialog.waitFor({state:'hidden'});
+    releaseSecondPage();
+    await waitText(followerDialog.getByRole('status'), /已加载全部 54 件/);
+    assert.equal(sharedRequests,6,'两个标签页只应发出一轮六个目录请求');
+    assert.match(await followerDialog.getByRole('listitem').first().innerText(),/末尾最低价/);
+    await leader.getByRole('button',{name:'查看全部商品',exact:true}).click();
+    await waitText(leaderDialog.getByRole('status'), /更新于/);
+    assert.equal(sharedRequests,6);
+  } finally {
+    releaseSecondPage();
+    await Promise.all([leader.close(), follower.close()]);
   }
 
   await page.evaluate(() => history.pushState({}, '', '/shop/other'));
@@ -160,7 +194,7 @@ async function verifyFixture(context, page, browserName, extensionId) {
   assert.deepEqual(errors,[]);
   await page.goto('https://catfk.com/merchant');
   assert.equal(await open.count(),0);
-  console.log(browserName + ' 实际安装通过，验证三平台目录、搜索、缺货筛选、分页与工具栏跨标签页开关');
+  console.log(browserName + ' 实际安装通过，验证同店跨标签页共用一次读取、加载进度、搜索、库存筛选和分页');
 }
 
 async function waitText(locator, pattern) {

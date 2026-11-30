@@ -89,7 +89,7 @@ export async function readShop(shop, { fetcher = fetch, signal, onProgress } = {
             stockStatus: row.stockStatus,
           });
         }
-        onProgress?.({ items: [...seen.values()], expected });
+        onProgress?.({ count: seen.size, expected });
         if (repeated) throw new Error('检测到重复商品，目录可能在加载期间变化');
         if (invalid) throw new Error('部分商品字段无效，无法核验目录完整性');
       },

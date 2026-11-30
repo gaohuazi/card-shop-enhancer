@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cacheTtl, filterCatalogItems, identifyShop, loadCatalogCache, productUrl, readShop, saveCatalogCache } from '../catalog.js';
 import { catalogFixture, sampleUrls } from './fixtures.mjs';
+import { registerCatalogBroker } from '../catalog-broker.js';
+import { catalogPortName } from '../catalog-channel.js';
 
 const fetcher = mode => async (url, options) => {
   assert.equal(options.credentials, 'same-origin');
@@ -9,6 +11,61 @@ const fetcher = mode => async (url, options) => {
   assert.deepEqual(options.headers, { 'Content-Type': 'application/json' });
   return catalogFixture(url, JSON.parse(options.body), mode);
 };
+
+test('目录进度只传计数，结束后按全目录价格排序', async () => {
+  const progress = [];
+  const result = await readShop({...identifyShop(sampleUrls[1]), delay:0}, {
+    fetcher:fetcher(), onProgress:entry => progress.push(entry),
+  });
+  assert.deepEqual(progress.map(row => row.count),[0,50,51,52,53,54]);
+  assert.ok(progress.every(row => row.expected === 54 && !Object.hasOwn(row, 'items')));
+  assert.equal(result.items[0].name,'末尾最低价');
+});
+
+test('同店合并请求，主标签页退出后接力，旧结果不会覆盖新任务', async () => {
+  function event() {
+    let listener;
+    return {addListener(fn) { listener=fn; }, emit(...args) { listener?.(...args); }};
+  }
+  const runtime = {id:'extension',onConnect:event()};
+  const writes = [];
+  registerCatalogBroker(runtime, {
+    get:async()=>({}),
+    set:async values=>writes.push(values),
+    remove:async()=>{},
+  });
+  function connect(url) {
+    const port = {name:catalogPortName,sender:{id:runtime.id,frameId:0,url},
+      messages:[],onMessage:event(),onDisconnect:event(),
+      postMessage(message) { this.messages.push(message); },
+      disconnect() { this.onDisconnect.emit(); },
+    };
+    runtime.onConnect.emit(port);
+    return port;
+  }
+  const tab1 = connect(sampleUrls[1]), tab2 = connect(sampleUrls[1]), other = connect(sampleUrls[2]);
+  tab1.onMessage.emit({type:'subscribe'});
+  const firstId = tab1.messages[0].id;
+  tab2.onMessage.emit({type:'subscribe'});
+  assert.deepEqual(tab2.messages,[]);
+  other.onMessage.emit({type:'subscribe'});
+  assert.equal(other.messages[0].type,'start');
+  tab1.onMessage.emit({type:'progress',id:firstId,count:5,expected:10});
+  assert.deepEqual(tab2.messages.at(-1),{type:'progress', count:5, expected:10});
+  tab1.disconnect();
+  const restarted = tab2.messages.at(-1);
+  assert.equal(restarted.type,'start');
+  assert.notEqual(restarted.id,firstId);
+  tab1.onMessage.emit({type:'result',id:firstId,result:{complete:true,items:[]}});
+  assert.equal(writes.length,0);
+  const result = {complete:true,items:[{id:'card1'}],expected:1};
+  tab2.onMessage.emit({type:'result',id:restarted.id,result});
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(writes.length,1);
+  assert.deepEqual(tab2.messages.at(-1),{type:'result',result});
+  other.onMessage.emit({type:'unsubscribe'});
+  assert.equal(other.messages.at(-1).type,'stop');
+});
 
 test('多词模糊搜索兼容全角和大小写，只排除确认缺货的商品', () => {
   const rows = [

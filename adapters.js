@@ -50,6 +50,7 @@ export async function readPublicShopPages(shop, { fetcher, signal, onPage }) {
         ![detail.shop_alias, detail.shop_no].some(value => String(value ?? '').toLowerCase() === shop.slug.toLowerCase())) {
       throw new Error('16688 店铺身份不匹配');
     }
+    onPage([], { total: naturalNumber(detail.goods_count) });
     const result = await read('goods/list', { shop_no: detail.shop_no, goods_category_no: '', keywords: '', sort: 'default' });
     if (!Array.isArray(result.list)) throw new Error('16688 目录结构已变化');
     const reported = result.total ?? detail.goods_count;

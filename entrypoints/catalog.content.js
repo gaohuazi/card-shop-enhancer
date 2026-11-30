@@ -1,6 +1,8 @@
 import { defineContentScript } from 'wxt/utils/define-content-script';
 import { browser } from 'wxt/browser';
-import { filterCatalogItems, identifyShop, isOutOfStock, loadCatalogCache, productUrl, readShop, saveCatalogCache, shopMatches, sortByPrice } from '../catalog.js';
+import { filterCatalogItems, identifyShop, isOutOfStock, loadCatalogCache, productUrl, shopMatches } from '../catalog.js';
+import { catalogCooldownKey } from '../catalog-channel.js';
+import { createCatalogClient } from '../catalog-client.js';
 import { enabledKey, hideOutOfStockKey, normalizePageSize, pageSizeKey, pageSizes } from '../preferences.js';
 import css from '../panel.css?inline';
 
@@ -107,9 +109,10 @@ function mountCatalog(shop, ctx) {
   const next = get('.next');
   get('.shop').textContent = `${shop.label} / ${shop.slug}`;
   const storage = browser.storage.local;
-  const cooldownKey = 'lufei-shop-rate:' + shop.origin;
+  const cooldownKey = catalogCooldownKey(shop);
+  const catalogClient = createCatalogClient(shop, browser.runtime);
   let page = 1, pageSize = 30, pageOptions = 0, items = [], request, retryAt = 0, timer;
-  let disposed = false;
+  let disposed = false, matchingCount = 0;
   for (const size of pageSizes) sizeSelect.add(new Option(String(size), String(size)));
   sizeSelect.value = String(pageSize);
   void storage.get([pageSizeKey, hideOutOfStockKey]).then(saved => {
@@ -121,8 +124,13 @@ function mountCatalog(shop, ctx) {
   }).catch(() => {});
   renderItems();
 
+  function updateEmptyState() {
+    empty.hidden = matchingCount > 0 || (!items.length && (Boolean(request) || (!search.value.trim() && !stockFilter.checked)));
+  }
+
   function renderItems() {
     const filtered = filterCatalogItems(items, { query: search.value, hideOutOfStock: stockFilter.checked });
+    matchingCount = filtered.length;
     const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
     page = Math.min(page, pages);
     const fragment = document.createDocumentFragment();
@@ -149,7 +157,7 @@ function mountCatalog(shop, ctx) {
     }
     list.replaceChildren(fragment);
     clear.hidden = search.value === '';
-    empty.hidden = Boolean(filtered.length) || (!items.length && !search.value.trim() && !stockFilter.checked) || (Boolean(request) && !items.length);
+    updateEmptyState();
     const visibleThrough = Math.min(page * pageSize, filtered.length);
     count.textContent = filtered.length !== items.length ? `匹配 ${filtered.length} / ${items.length} 件`
       : filtered.length ? `${(page - 1) * pageSize + 1}–${visibleThrough} / ${filtered.length} 件` : '显示 0 件';
@@ -184,7 +192,7 @@ function mountCatalog(shop, ctx) {
     const { signal } = controller;
     request = controller;
     results.setAttribute('aria-busy', 'true');
-    renderItems();
+    updateEmptyState();
     message('正在读取公开目录…');
     updateRefresh();
     try {
@@ -206,14 +214,10 @@ function mountCatalog(shop, ctx) {
         message(cache ? '平台正在限流，当前显示上次保存的目录。' : '平台正在限流，请等待后刷新。', true);
         return;
       }
-      const result = await readShop(shop, {
+      const result = await catalogClient.load({
         signal,
-        onProgress({ items: loaded, expected }) {
-          if (loaded.length) {
-            items = sortByPrice(loaded);
-            renderItems();
-          }
-          const progress = expected === null ? `${loaded.length} 件` : `${loaded.length} / ${expected} 件`;
+        onProgress({ count: loaded, expected }) {
+          const progress = expected === null ? `${loaded} 件` : `${loaded} / ${expected} 件`;
           message(`正在读取 ${progress}…`);
         },
       });
@@ -221,8 +225,6 @@ function mountCatalog(shop, ctx) {
       if (result.complete) {
         items = result.items;
         renderItems();
-        await saveCatalogCache(storage, shop, items).catch(() => {});
-        if (signal.aborted) return;
         message(items.length ? `已加载全部 ${items.length} 件` : '该店铺暂无公开商品');
         return;
       }
@@ -239,7 +241,6 @@ function mountCatalog(shop, ctx) {
       message(`${scope}。 ${result.error}`, true);
       if (result.retryAt > Date.now()) {
         retryAt = result.retryAt;
-        void storage.set({ [cooldownKey]: retryAt }).catch(() => {});
       }
     } catch {
       if (!signal.aborted) message('目录暂时无法读取，请刷新再试。', true);
@@ -247,7 +248,7 @@ function mountCatalog(shop, ctx) {
       if (request === controller) {
         request = null;
         results.setAttribute('aria-busy', 'false');
-        renderItems();
+        updateEmptyState();
         updateRefresh();
       }
     }
@@ -301,6 +302,7 @@ function mountCatalog(shop, ctx) {
       disposed = true;
       request?.abort();
       request = null;
+      catalogClient.dispose();
       clearTimeout(timer);
       dialog.close();
       host.remove();
