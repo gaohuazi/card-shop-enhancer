@@ -46,4 +46,3 @@ npm run zip
 
 解压版位于 `.output/chrome-mv3`，ZIP 位于 `.output`。已安装 Playwright 时，可运行 `node test/browser.mjs` 在独立浏览器配置下模拟三平台店铺，或运行 `node test/browser.mjs --live` 只读检查真实店铺。可用 `CHROME_PATH` 和 `EDGE_PATH` 指定浏览器。仅安装了 Playwright Core 时，将 `PLAYWRIGHT_MODULE` 指向其入口。
 
-站内列表交互参考 [ListLens](https://github.com/andrea6687/ListLens)，分页思路参考 [Pagetual](https://hoothin.github.io/UserScripts/Pagetual/)。
