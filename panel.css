@@ -58,7 +58,7 @@ dialog {
 }
 dialog[open] { display: flex; flex-direction: column; }
 dialog::backdrop { background: #101d3963; }
-.heading, .header-actions, .tools, .summary, .pager, .navigation, .promotion {
+.heading, .header-actions, .tools, .summary, .pager, .navigation {
   display: flex;
   align-items: center;
 }
@@ -128,15 +128,11 @@ select { padding: 3px 6px; font-size: 12px; }
 .match-count { margin-inline: auto; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .navigation { gap: 5px; white-space: nowrap; }
 .navigation button { font-size: 22px; padding: 0; min-width: 32px; line-height: 1; }
-.promotion { padding: 8px 24px; border-top: 1px solid var(--line); gap: 8px; background: #f7faff; text-decoration: none; color: #23518e; font-size: 12px; }
-.promotion:hover { background: #ecf4ff; }
-.promotion-tag { border-radius: 5px; padding: 2px 5px; color: #475d7b; background: #e7effc; font-size: 11px; }
-.promotion-domain { margin-left: auto; white-space: nowrap; }
 
 @media (max-width: 520px) {
   dialog { width: calc(100vw - 20px); max-height: 90dvh; border-radius: 15px; }
   :host { --columns: minmax(0, 1fr) minmax(56px, max-content) 67px; }
-  .heading, .tools, .summary, .table-head, li, .pager, .promotion { padding-left: 12px; padding-right: 12px; }
+  .heading, .tools, .summary, .table-head, li, .pager { padding-left: 12px; padding-right: 12px; }
   .heading { padding-block: 13px; }
   .heading h2 { font-size: 21px; }
   li, .table-head { gap: 6px; }

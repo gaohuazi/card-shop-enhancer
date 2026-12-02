@@ -12,9 +12,5 @@ h1 { font-size: 16px; margin: 0; }
 .setting input:checked { background: #1858d3; }
 .setting input:checked::before { transform: translateX(16px); }
 .setting input:disabled { opacity: .6; cursor: default; }
-.status { color: #53657d; font-size: 12px; margin: 8px 2px 14px; }
-.promo { display: flex; align-items: center; gap: 6px; color: #18488e; font-weight: 650; text-decoration: none; border-top: 1px solid #dfe7f3; padding-top: 10px; }
-.promo span:first-child { color: #526684; background: #e6eefc; border-radius: 5px; padding: 2px 5px; font-size: 11px; font-weight: 500; }
-.promo span:last-child { margin-left: auto; }
-.promo:hover { color: #0b388b; text-decoration: underline; }
-a:focus-visible, input:focus-visible { outline: 2px solid #1858d3; outline-offset: 3px; }
+.status { color: #53657d; font-size: 12px; margin: 8px 2px 0; }
+input:focus-visible { outline: 2px solid #1858d3; outline-offset: 3px; }

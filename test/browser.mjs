@@ -167,8 +167,8 @@ async function verifyFixture(context, page, browserName, extensionId) {
   assert.equal(await search.inputValue(),'');
   assert.equal(await dialog.getByRole('listitem').count(),10);
   assert.equal(requests,received);
-  assert.equal(await dialog.getByRole('link',{name:/开发者推广/}).getAttribute('href'),'https://lufeiai.shop/');
-  if (evidence) await page.screenshot({path:path.join(evidence,browserName.toLowerCase()+'-desktop.png')});
+  assert.equal(await dialog.locator('footer a').count(),0);
+  if (evidence) await dialog.screenshot({path:path.join(evidence,browserName.toLowerCase()+'-desktop.png')});
 
   const another = await context.newPage();
   await another.goto(sampleUrls[0]);
@@ -177,7 +177,7 @@ async function verifyFixture(context, page, browserName, extensionId) {
   const popup = await context.newPage();
   await popup.goto(`chrome-extension://${extensionId}/${manifest.action.default_popup}`);
   const toggle = popup.getByRole('switch',{name:'启用店铺工具'});
-  assert.equal(await popup.getByRole('link',{name:/开发者推广/}).getAttribute('href'),'https://lufeiai.shop/');
+  assert.equal(await popup.getByRole('link').count(),0);
   await toggle.uncheck();
   await waitText(popup.getByRole('status'),/已关闭/);
   await dialog.waitFor({state:'detached'});
